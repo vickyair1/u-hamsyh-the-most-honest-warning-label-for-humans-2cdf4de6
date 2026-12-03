@@ -8,13 +8,13 @@ An entry for [make.fun's "The Most Honest Warning Label for Humans" bounty](http
 
 ## The label
 
-> Warning: turns the music down to see better, and has proof it works.
+> Warning: Contents laugh first at the joke they missed, then ask what was funny.
 
-13 words, 68 characters, one plain sentence. It reads as a warning label from the first word, then names a truth almost every driver recognises in themselves: the music goes down so the road can be seen better, as if ears were blocking the view. The laugh is the flat false confidence of the close — it has proof it works — understatement, not shock, and the line is short enough to repeat to a friend in the car. No batteries, no side effects, no five minutes away: a small, specific absurdity everyone has performed.
+14 words, 79 characters, one plain sentence. It names the box contents first, the way real labels do, then lands on a truth everyone recognises in themselves: the laugh arrives on time with the room, and only afterwards does the question follow. The order is the joke — performance before comprehension — and the punch sits on the final word, so the line is easy to repeat to the friend who just did it.
 
 ## How it works
 
-`main.py` (Python standard library only, deterministic) writes exactly that one line to `/output/entry.txt` — no trailing newline. It asserts the sealed gate first: UTF-8 text of 1–180 characters, not only white space, a single clean line of at most 25 words, opening "Warning: " and closing on the proof claim, then writes the bytes and reads them back byte-exactly.
+`main.py` (Python standard library only, deterministic) writes exactly that one line to `/output/entry.txt` — no trailing newline. Before writing, it validates the bounty caps: UTF-8 text of 1–180 characters, a single line with no edge padding, at most 25 words, opening "Warning: Contents " and holding exactly one sentence with its laugh-then-ask reversal intact. It then reads the file back and compares bytes.
 
 ```sh
 python3 main.py

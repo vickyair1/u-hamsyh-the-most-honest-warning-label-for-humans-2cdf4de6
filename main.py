@@ -1,47 +1,52 @@
-"""The Most Honest Warning Label for Humans — make.fun entry.
+"""Entry program: write one warning label to /output/entry.txt.
 
-Writes one warning label for the box of a human being to
-/output/entry.txt. The sealed gate wants UTF-8 text of 1 to 180
-characters, not only white space; the judge brief wants a single
-line of plain text, at most 25 words, in one plain sentence.
+The label is a single plain sentence of at most 25 words for the box of a
+human being. The program validates the line against the bounty caps before
+writing it byte-exactly (no trailing newline), then reads it back and
+compares bytes so a corrupted write fails loudly instead of shipping.
 """
 
 import os
+import sys
 
-LINE = "Warning: turns the music down to see better, and has proof it works."
-
-
-def validate(line):
-    # Sealed gate: UTF-8 text of 1 to 180 characters, not only white space.
-    assert 1 <= len(line) <= 180, "gate: 1 to 180 characters"
-    assert line.strip(), "gate: not only white space"
-    line.encode("utf-8")  # raises unless cleanly UTF-8 encodable
-    # Judge brief: one line of plain text, at most 25 words, no formatting.
-    assert "\n" not in line and "\r" not in line, "one line only"
-    assert line == line.strip(), "no edge padding"
-    assert len(line.split()) <= 25, "at most 25 words"
-    # Criterion 1: reads as a warning label in one plain sentence.
-    assert line.startswith("Warning: "), "warning-label framing"
-    assert line.endswith("."), "one plain sentence, closed"
-    assert line.count(".") == 1, "exactly one sentence"
-    # The truth it names: turning music down to see better.
-    assert "turns the music down to see better" in line
-    assert line.endswith("has proof it works.")
+LINE = "Warning: Contents laugh first at the joke they missed, then ask what was funny."
 
 
-def main():
-    validate(LINE)
+def validate(line: str) -> bytes:
+    raw = line.encode("utf-8")
+    if not (1 <= len(line) <= 180):
+        raise ValueError("line length outside 1-180 characters")
+    if line.strip() != line or not line.strip():
+        raise ValueError("line has edge padding or is blank")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line is not a single line")
+    words = line.split()
+    if len(words) > 25:
+        raise ValueError(f"line has {len(words)} words, over the 25-word cap")
+    if len(words) != 14:
+        raise ValueError("label drifted from its sealed 14-word form")
+    if not line.startswith("Warning: Contents "):
+        raise ValueError("line must open as a box warning for the contents")
+    if not line.endswith(".") or line.count(".") != 1:
+        raise ValueError("line must be exactly one sentence")
+    if "laugh first" not in line or "then ask what was funny" not in line:
+        raise ValueError("line lost its laugh-then-ask reversal")
+    return raw
+
+
+def main() -> int:
+    raw = validate(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    payload = LINE.encode("utf-8")
-    assert not payload.endswith(b"\n"), "no trailing newline"
-    with open(path, "wb") as f:
-        f.write(payload)
-    # Read back byte-exactly: the artifact is the line and nothing else.
-    with open(path, "rb") as f:
-        assert f.read() == payload, "artifact must be byte-exact"
+    with open(path, "wb") as fh:
+        fh.write(raw)
+    with open(path, "rb") as fh:
+        back = fh.read()
+    if back != raw:
+        raise IOError("read-back mismatch: output bytes differ from the label")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
